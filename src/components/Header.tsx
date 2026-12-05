@@ -67,6 +67,15 @@ export function Header({
           >
             <Settings className="h-5 w-5" strokeWidth={1.75} />
           </button>
+          <button
+            type="button"
+            onClick={onOpenExport}
+            title="Ekspor Data"
+            aria-label="Ekspor Data"
+            className="flex h-11 w-11 items-center justify-center rounded-xl text-zinc-300 transition hover:bg-white/10 sm:hidden"
+          >
+            <Download className="h-5 w-5" strokeWidth={1.75} />
+          </button>
           <div className="hidden items-center gap-2 sm:flex">
             <button
               type="button"

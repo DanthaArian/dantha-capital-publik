@@ -2,40 +2,73 @@ import { Transaction } from '../types';
 import { formatRupiah, formatIndonesianDate } from './formatters';
 import { getCategoryById } from './categories';
 
-export function exportTransactionsToCSV(transactions: Transaction[], month?: string): void {
-  const headers = ['ID', 'Tipe', 'Tanggal', 'Waktu', 'Judul / Keterangan', 'Kategori', 'Nominal (Rp)', 'Metode Pembayaran', 'Catatan'];
-
-  const rows = transactions.map((t) => {
-    const cat = getCategoryById(t.category);
-    const typeLabel = t.category === 'transfer'
-      ? `Transfer ${t.type === 'income' ? 'Masuk' : 'Keluar'}`
-      : t.type === 'income' ? 'Pemasukan' : 'Pengeluaran';
-    const amountVal = t.type === 'income' ? t.amount : -t.amount;
-    const cleanNotes = (t.notes || '').replace(/"/g, '""');
-    const cleanTitle = (t.title || '').replace(/"/g, '""');
-
-    return [
-      `"${t.id}"`,
-      `"${typeLabel}"`,
-      `"${t.date}"`,
-      `"${t.time || ''}"`,
-      `"${cleanTitle}"`,
-      `"${cat.name}"`,
-      `"${amountVal}"`,
-      `"${t.paymentMethod}"`,
-      `"${cleanNotes}"`,
-    ].join(',');
-  });
-
-  const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+function downloadFile(filename: string, content: BlobPart, mimeType: string): void {
+  const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.setAttribute('href', url);
-  link.setAttribute('download', `Laporan_Keuangan_${month || new Date().toISOString().slice(0, 10)}.csv`);
+  link.href = url;
+  link.download = filename;
   document.body.appendChild(link);
   link.click();
-  document.body.removeChild(link);
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+function escapeCsvCell(value: string | number): string {
+  const text = String(value);
+  const safeText = /^[=+\-@]/.test(text) ? `'${text}` : text;
+  return `"${safeText.replace(/"/g, '""')}"`;
+}
+
+const paymentMethodLabels: Record<Transaction['paymentMethod'], string> = {
+  cash: 'Tunai',
+  qris: 'QRIS',
+  bank_transfer: 'Transfer bank',
+  debit_card: 'Kartu debit',
+  credit_card: 'Kartu kredit',
+};
+
+const bucketLabels: Record<Transaction['bucket_type'], string> = {
+  OPERATIONAL: 'Operasional',
+  EMERGENCY: 'Dana Darurat',
+  INVESTMENT: 'Investasi',
+};
+
+export function exportTransactionsToCSV(transactions: Transaction[], filename: string): void {
+  const headers = [
+    'Tanggal',
+    'Waktu',
+    'Kategori',
+    'Tipe (Pemasukan/Pengeluaran)',
+    'Nominal (IDR)',
+    'Metode/Kantong',
+    'Catatan',
+  ];
+  const rows = transactions.map((transaction) => {
+    const typeLabel = transaction.category === 'transfer'
+      ? `Transfer ${transaction.type === 'income' ? 'Masuk' : 'Keluar'}`
+      : transaction.type === 'income' ? 'Pemasukan' : 'Pengeluaran';
+    const notes = [transaction.title, transaction.notes].filter(Boolean).join(' — ');
+    const method = paymentMethodLabels[transaction.paymentMethod] || transaction.paymentMethod;
+    const bucket = bucketLabels[transaction.bucket_type || 'OPERATIONAL'];
+
+    return [
+      transaction.date,
+      transaction.time || '',
+      getCategoryById(transaction.category).name,
+      typeLabel,
+      transaction.amount,
+      `${method} / ${bucket}`,
+      notes,
+    ].map(escapeCsvCell).join(',');
+  });
+
+  const csvContent = `\uFEFF${[headers.map(escapeCsvCell).join(','), ...rows].join('\r\n')}`;
+  downloadFile(filename, csvContent, 'text/csv;charset=utf-8;');
+}
+
+export function exportTransactionsToJSON(transactions: Transaction[], filename: string): void {
+  downloadFile(filename, JSON.stringify(transactions, null, 2), 'application/json;charset=utf-8;');
 }
 
 export function printFinancialReport(
