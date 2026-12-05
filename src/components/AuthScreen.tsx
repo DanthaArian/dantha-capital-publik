@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, LockKeyhole, Mail, WalletCards } from 'lucide-react';
+import { ArrowRight, LockKeyhole, Mail } from 'lucide-react';
 import { getSupabaseClient } from '../utils/supabase';
 
 export function AuthScreen() {
@@ -44,9 +44,9 @@ export function AuthScreen() {
     <main className="flex min-h-dvh items-start justify-center overflow-y-auto bg-black px-4 py-8 text-white sm:items-center sm:py-10">
       <section className="w-full max-w-md rounded-3xl border border-white/10 bg-[#1C1C1E] p-6 sm:p-8">
         <div className="mb-7 flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-pink-500/15 text-pink-400">
-            <WalletCards className="h-6 w-6" strokeWidth={1.75} />
-          </span>
+          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-white">
+            <img src="/logo-dantha-capital.jpg" alt="Logo Dantha Capital" className="h-full w-full object-contain" />
+          </div>
           <div>
             <p className="text-xs font-medium text-zinc-400">Selamat datang di</p>
             <h1 className="text-xl font-semibold tracking-tight">Dantha Capital</h1>
