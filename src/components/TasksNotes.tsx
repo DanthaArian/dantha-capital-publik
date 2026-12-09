@@ -1,7 +1,9 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useMemo, useState } from 'react';
 import {
   CalendarDays,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   ClipboardList,
   FileText,
@@ -80,6 +82,11 @@ export function TasksNotes({ tasks, notes, onSaveTask, onToggleTask, onDeleteTas
   const [taskPriority, setTaskPriority] = useState<TaskPriority>('medium');
   const [taskStatusFilter, setTaskStatusFilter] = useState<TaskStatusFilter>('all');
   const [priorityFilter, setPriorityFilter] = useState<TaskPriority | 'all'>('all');
+  const [taskDateFilter, setTaskDateFilter] = useState<string | null>(null);
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() + 1 };
+  });
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [noteTitle, setNoteTitle] = useState('');
   const [noteContent, setNoteContent] = useState('');
@@ -173,6 +180,7 @@ export function TasksNotes({ tasks, notes, onSaveTask, onToggleTask, onDeleteTas
     .filter((task) => {
       if (taskStatusFilter === 'active' && task.isCompleted) return false;
       if (taskStatusFilter === 'completed' && !task.isCompleted) return false;
+      if (taskDateFilter && task.dueDate !== taskDateFilter) return false;
       return priorityFilter === 'all' || (task.priority || 'medium') === priorityFilter;
     })
     .sort((a, b) => (
@@ -191,6 +199,30 @@ export function TasksNotes({ tasks, notes, onSaveTask, onToggleTask, onDeleteTas
     { value: 'active', label: 'Aktif' },
     { value: 'completed', label: 'Selesai' },
   ];
+
+  const tasksByDate = useMemo(() => tasks.reduce<Record<string, number>>((counts, task) => {
+    if (task.dueDate) counts[task.dueDate] = (counts[task.dueDate] || 0) + 1;
+    return counts;
+  }, {}), [tasks]);
+
+  const taskCalendarDays = useMemo(() => {
+    const { year, month } = calendarMonth;
+    const firstDay = new Date(year, month - 1, 1);
+    const offset = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month, 0).getDate();
+    return Array.from({ length: Math.ceil((offset + daysInMonth) / 7) * 7 }, (_, index) => {
+      const day = index - offset + 1;
+      if (day < 1 || day > daysInMonth) return null;
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    });
+  }, [calendarMonth]);
+
+  const shiftCalendarMonth = (delta: number) => {
+    setCalendarMonth(({ year, month }) => {
+      const next = new Date(year, month - 1 + delta, 1);
+      return { year: next.getFullYear(), month: next.getMonth() + 1 };
+    });
+  };
 
   return (
     <section className="space-y-5 sm:space-y-6">
@@ -242,6 +274,29 @@ export function TasksNotes({ tasks, notes, onSaveTask, onToggleTask, onDeleteTas
 
       {activeTab === 'tasks' ? (
         <div className="space-y-4">
+          <section className="rounded-2xl border border-black/[0.06] bg-white p-4 dark:border-white/[0.08] dark:bg-[#1C1C1E] sm:p-5" aria-labelledby="task-calendar-title">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-300">Target tanggal</p>
+                <h2 id="task-calendar-title" className="mt-1 text-base font-bold text-slate-900 dark:text-white">Kalender agenda</h2>
+              </div>
+              <div className="flex items-center gap-1">
+                <button type="button" onClick={() => shiftCalendarMonth(-1)} aria-label="Bulan sebelumnya" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]"><ChevronLeft className="h-4 w-4" /></button>
+                <span className="min-w-28 text-center text-xs font-semibold text-slate-700 dark:text-slate-200">{new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(new Date(calendarMonth.year, calendarMonth.month - 1, 1))}</span>
+                <button type="button" onClick={() => shiftCalendarMonth(1)} aria-label="Bulan berikutnya" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]"><ChevronRight className="h-4 w-4" /></button>
+              </div>
+            </div>
+            <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
+            <div className="mt-1 grid grid-cols-7 gap-1">
+              {taskCalendarDays.map((date, index) => date ? (
+                <button key={date} type="button" onClick={() => setTaskDateFilter(taskDateFilter === date ? null : date)} className={`relative min-h-10 rounded-lg border p-1 text-xs transition ${taskDateFilter === date ? 'border-amber-400 bg-amber-400/15 text-amber-800 dark:text-amber-200' : 'border-transparent text-slate-700 hover:border-slate-200 dark:text-slate-300 dark:hover:border-white/10'}`}>
+                  {Number(date.slice(-2))}
+                  {tasksByDate[date] && <span className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-amber-500" aria-label={`${tasksByDate[date]} target`} />}
+                </button>
+              ) : <span key={`empty-${index}`} className="min-h-10" />)}
+            </div>
+            {taskDateFilter && <button type="button" onClick={() => setTaskDateFilter(null)} className="mt-3 text-xs font-semibold text-amber-700 hover:underline dark:text-amber-300">Tampilkan semua target</button>}
+          </section>
           <div className="flex flex-col gap-3 rounded-2xl border border-black/[0.06] bg-white p-3 dark:border-white/[0.08] dark:bg-[#1C1C1E] sm:flex-row sm:items-center sm:justify-between sm:p-4">
             <div className="flex flex-wrap gap-1.5" aria-label="Filter status tugas">
               {taskStatusFilters.map((filter) => (
