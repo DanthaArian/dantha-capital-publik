@@ -754,14 +754,28 @@ export function App() {
         )}
 
         {activeTab === 'transactions' && (
-          <TransactionList
-            transactions={transactions}
-            onEdit={handleEditTransaction}
-            onDelete={handleDeleteTransaction}
-            onViewReceipt={handleViewReceipt}
-            onOpenScanner={handleOpenScanner}
-            onOpenAdd={handleOpenAddManual}
-          />
+          <div className="space-y-6">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pink-300">Arus kas harian</p>
+              <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">Kalender Transaksi</h1>
+              <p className="mt-1 text-sm text-zinc-400">Pilih tanggal untuk melihat total pemasukan, pengeluaran, dan rincian transaksi hari itu.</p>
+            </div>
+            <FinancialCalendar
+              transactions={transactions}
+              onEdit={handleEditTransaction}
+              onDelete={handleDeleteTransaction}
+              onViewReceipt={handleViewReceipt}
+              onAddForDate={handleAddForDate}
+            />
+            <TransactionList
+              transactions={transactions}
+              onEdit={handleEditTransaction}
+              onDelete={handleDeleteTransaction}
+              onViewReceipt={handleViewReceipt}
+              onOpenScanner={handleOpenScanner}
+              onOpenAdd={handleOpenAddManual}
+            />
+          </div>
         )}
 
         {/* Tab 2: Financial Calendar */}
