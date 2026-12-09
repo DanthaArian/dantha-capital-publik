@@ -35,7 +35,9 @@ function formatMonth(month: string): string {
 }
 
 export function MonthlyExpenseChart({ transactions, persona, onEvaluate }: MonthlyExpenseChartProps) {
-  const [selectedMonth, setSelectedMonth] = useState(() => getTodayDateString().slice(0, 7));
+  const today = getTodayDateString();
+  const currentMonth = today.slice(0, 7);
+  const [selectedMonth, setSelectedMonth] = useState(currentMonth);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   const monthTransactions = useMemo(() => transactions.filter((transaction) => (
@@ -75,7 +77,8 @@ export function MonthlyExpenseChart({ transactions, persona, onEvaluate }: Month
     Number(selectedMonth.slice(5, 7)),
     0,
   ).getDate();
-  const dailyTotals = Array.from({ length: dayCount }, (_, index) => (
+  const visibleDayCount = selectedMonth === currentMonth ? Number(today.slice(8, 10)) : dayCount;
+  const dailyTotals = Array.from({ length: visibleDayCount }, (_, index) => (
     monthTransactions
       .filter((transaction) => Number(transaction.date.slice(8, 10)) === index + 1)
       .reduce((sum, transaction) => sum + transaction.amount, 0)
@@ -123,7 +126,8 @@ export function MonthlyExpenseChart({ transactions, persona, onEvaluate }: Month
             onClick={() => { setSelectedMonth((month) => shiftMonth(month, 1)); setSelectedCategory(null); }}
             aria-label="Bulan berikutnya"
             title="Bulan Berikutnya"
-            className="flex h-9 items-center justify-center gap-1 rounded-full px-2 text-rose-200 transition hover:bg-rose-500/15"
+            disabled={selectedMonth >= currentMonth}
+            className="flex h-9 items-center justify-center gap-1 rounded-full px-2 text-rose-200 transition hover:bg-rose-500/15 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent"
           >
             <span className="hidden text-[10px] sm:inline">Bulan Berikutnya</span>
             <ChevronRight className="h-4 w-4" />
@@ -203,7 +207,9 @@ export function MonthlyExpenseChart({ transactions, persona, onEvaluate }: Month
                   <span className="shrink-0 text-right">
                     <span className="block text-xs font-semibold">{formatRupiah(item.amount)}</span>
                     <span className="text-[10px] text-zinc-500">
-                      {total > 0 ? Math.round((item.amount / total) * 100) : 0}% · {item.items.length} transaksi
+                      {total > 0 && item.amount > 0 && Math.round((item.amount / total) * 100) === 0
+                        ? '<1%'
+                        : `${total > 0 ? Math.round((item.amount / total) * 100) : 0}%`} · {item.items.length} transaksi
                     </span>
                   </span>
                 </button>
@@ -216,7 +222,7 @@ export function MonthlyExpenseChart({ transactions, persona, onEvaluate }: Month
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold">Tren pengeluaran harian</p>
-              <p className="text-xs text-zinc-500">Tanggal 1–{dayCount}</p>
+              <p className="text-xs text-zinc-500">Tanggal 1–{visibleDayCount}</p>
             </div>
             <span className="text-xs text-zinc-400">{monthTransactions.length} transaksi</span>
           </div>

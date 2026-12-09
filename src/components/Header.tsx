@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Camera, Download, Menu, MessageCircle, Moon, Plus, Settings, Sun, X } from 'lucide-react';
 import type { ThemeMode } from '../utils/theme';
 
@@ -23,17 +24,39 @@ export function Header({
 }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isMenuOpen) return undefined;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsMenuOpen(false);
+      if (event.key === 'Escape') {
+        setIsMenuOpen(false);
+        menuTriggerRef.current?.focus();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !menuRef.current) return;
+      const focusableElements = menuRef.current.querySelectorAll<HTMLElement>('button:not(:disabled)');
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement?.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement?.focus();
+      }
     };
     document.addEventListener('keydown', handleKeyDown);
+    menuRef.current?.querySelector<HTMLElement>('[data-menu-item]')?.focus();
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isMenuOpen]);
 
-  const closeMenu = () => setIsMenuOpen(false);
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+    menuTriggerRef.current?.focus();
+  };
   const runMenuAction = (action: () => void) => {
     closeMenu();
     action();
@@ -83,10 +106,12 @@ export function Header({
             </button>
           </div>
           <button
+            ref={menuTriggerRef}
             type="button"
             onClick={() => setIsMenuOpen((open) => !open)}
             aria-expanded={isMenuOpen}
             aria-controls="header-navigation-drawer"
+            aria-haspopup="dialog"
             aria-label={isMenuOpen ? 'Tutup navigasi' : 'Buka navigasi'}
             className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-200 transition-colors hover:bg-white/10 active:scale-95"
           >
@@ -97,24 +122,31 @@ export function Header({
           </button>
         </div>
       </div>
-      {isMenuOpen && (
+      {isMenuOpen && createPortal(
         <>
-          <button type="button" aria-label="Tutup navigasi" onClick={closeMenu} className="fixed inset-0 top-16 z-40 cursor-default bg-black/30 backdrop-blur-[2px]" />
-          <aside id="header-navigation-drawer" aria-label="Menu aksi" className="absolute right-4 top-[calc(100%+0.75rem)] z-50 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-[#1C1C1E]/95 p-2.5 shadow-[0_16px_50px_rgba(0,0,0,0.4)] backdrop-blur-2xl sm:right-6">
+          <button type="button" aria-label="Tutup menu cepat" onClick={closeMenu} className="fixed inset-0 z-[60] cursor-default bg-black/65 backdrop-blur-sm" />
+          <aside
+            ref={menuRef}
+            id="header-navigation-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="header-navigation-title"
+            className="fixed inset-x-0 bottom-0 z-[70] rounded-t-3xl border border-white/10 bg-[#1C1C1E]/[0.98] px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-16px_50px_rgba(0,0,0,0.4)] backdrop-blur-2xl sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-[calc(100%+0.75rem)] sm:right-6 sm:w-[min(22rem,calc(100vw-2rem))] sm:rounded-2xl sm:p-2.5 sm:shadow-[0_16px_50px_rgba(0,0,0,0.4)]"
+          >
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25 sm:hidden" />
             <div className="flex items-center justify-between border-b border-white/[0.08] px-3 pb-2.5 pt-1">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">Menu cepat</p>
-              <button type="button" onClick={closeMenu} aria-label="Tutup menu" className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white"><X className="h-4 w-4" /></button>
+              <p id="header-navigation-title" className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">Menu lainnya</p>
+              <button type="button" onClick={closeMenu} aria-label="Tutup menu cepat" className="flex h-11 w-11 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white"><X className="h-4 w-4" /></button>
             </div>
-            <div className="mt-1 grid gap-0.5">
-              <button type="button" onClick={() => runMenuAction(onOpenAssistant)} className="header-menu-item"><MessageCircle /> Tanya Masacika</button>
-              <button type="button" onClick={() => runMenuAction(onOpenScanner)} className="header-menu-item"><Camera /> Foto struk</button>
-              <button type="button" onClick={() => runMenuAction(onOpenAddTransaction)} className="header-menu-item"><Plus /> Catat transaksi</button>
+            <div className="mt-1 grid gap-0.5" role="group" aria-label="Fitur lainnya">
+              <button type="button" data-menu-item onClick={() => runMenuAction(onOpenAssistant)} className="header-menu-item"><MessageCircle /> Tanya Masacika</button>
               <button type="button" onClick={() => runMenuAction(onOpenExport)} className="header-menu-item"><Download /> Ekspor data</button>
               <button type="button" onClick={() => runMenuAction(onOpenSettings)} className="header-menu-item"><Settings /> Pengaturan</button>
               <button type="button" onClick={() => runMenuAction(onToggleTheme)} className="header-menu-item"><span>{theme === 'dark' ? <Sun /> : <Moon />}</span>{theme === 'dark' ? 'Mode terang' : 'Mode gelap'}</button>
             </div>
           </aside>
-        </>
+        </>,
+        document.body,
       )}
     </header>
   );

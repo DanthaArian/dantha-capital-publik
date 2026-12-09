@@ -57,7 +57,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
               {isTotalBalanceVisible ? formatRupiah(totalBalance) : 'Rp ••••••••'}
             </div>
             <p className="mt-2 text-xs sm:text-sm font-medium text-white/80">
-              Gabungan seluruh kantong (Operasional, Darurat, &amp; Saham/Kripto)
+              Saldo saat ini · Gabungan seluruh kantong
             </p>
           </div>
           <button

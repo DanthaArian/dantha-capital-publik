@@ -41,7 +41,7 @@
 
 .header-menu-item {
   display: flex;
-  min-height: 42px;
+  min-height: 44px;
   width: 100%;
   align-items: center;
   gap: 0.75rem;
@@ -51,11 +51,12 @@
   font-size: 0.875rem;
   font-weight: 500;
   text-align: left;
-  transition: background-color 160ms ease, color 160ms ease;
+  transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .header-menu-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
 .header-menu-item svg { width: 1rem; height: 1rem; color: #f9a8d4; stroke-width: 1.75; }
+.header-menu-item:focus-visible { outline: 2px solid #ec4899; outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
   .duration-220, .header-menu-item { transition-duration: 0.01ms; }
