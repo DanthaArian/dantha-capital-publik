@@ -30,6 +30,11 @@
   }
 }
 
+.floating-tab-bar {
+  max-width: min(30rem, calc(100vw - 1.5rem));
+  margin-inline: auto;
+}
+
 /* Custom subtle scrollbar */
 ::-webkit-scrollbar {
   width: 5px;

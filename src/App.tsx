@@ -102,7 +102,7 @@ export function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
   const [geminiApiKey, setGeminiApiKey] = useState<string>('');
-  const [activeTab, setActiveTab] = useState<'overview' | 'transactions' | 'calendar' | 'monthly' | 'planner' | 'music' | 'chat'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'transactions' | 'calendar' | 'monthly' | 'planner' | 'notes' | 'music' | 'chat'>('overview');
   const [theme, setTheme] = useState<ThemeMode>(() => getStoredTheme());
 
   // Modals state
@@ -800,8 +800,9 @@ export function App() {
           <MonthlyStats transactions={transactions} />
         )}
 
-        {activeTab === 'planner' && (
+        {(activeTab === 'planner' || activeTab === 'notes') && (
           <TasksNotes
+            key={activeTab}
             tasks={tasks}
             notes={notes}
             onSaveTask={handleSaveTask}
@@ -809,6 +810,7 @@ export function App() {
             onDeleteTask={handleDeleteTask}
             onSaveNote={handleSaveNote}
             onDeleteNote={handleDeleteNote}
+            initialTab={activeTab === 'notes' ? 'notes' : 'tasks'}
           />
         )}
 

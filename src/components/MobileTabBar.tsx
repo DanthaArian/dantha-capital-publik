@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { CalendarCheck, Camera, LayoutDashboard, MessageCircle, Plus, ReceiptText, X } from 'lucide-react';
+import { Camera, ClipboardList, FileText, LayoutDashboard, MessageCircle, Plus, ReceiptText, X } from 'lucide-react';
 
-type AppTab = 'overview' | 'transactions' | 'planner' | 'calendar' | 'monthly' | 'music' | 'chat';
+type AppTab = 'overview' | 'transactions' | 'planner' | 'notes' | 'calendar' | 'monthly' | 'music' | 'chat';
 
 interface MobileTabBarProps {
   activeTab: AppTab;
@@ -70,7 +70,7 @@ export function MobileTabBar({
 
       <nav
         aria-label="Navigasi utama"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-zinc-950/75 px-2 pt-1.5 backdrop-blur-xl sm:hidden"
+        className="floating-tab-bar fixed inset-x-3 bottom-3 z-40 rounded-full border border-white/15 bg-zinc-950/80 px-2 pt-1.5 shadow-[0_10px_35px_rgba(0,0,0,0.35)] backdrop-blur-2xl sm:hidden"
         style={{ paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom))' }}
       >
         <div className="mx-auto flex max-w-lg items-center justify-around">
@@ -82,6 +82,15 @@ export function MobileTabBar({
           >
             <LayoutDashboard className="h-5 w-5" strokeWidth={1.75} />
             <span className="text-[10px]">Ringkasan</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => goToTab('planner')}
+            aria-current={activeTab === 'planner' ? 'page' : undefined}
+            className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-full px-2 transition ${activeTab === 'planner' ? 'bg-white/12 text-pink-400' : 'text-zinc-500'}`}
+          >
+            <ClipboardList className="h-5 w-5" strokeWidth={1.75} />
+            <span className="text-[10px]">To-do</span>
           </button>
           <button
             type="button"
@@ -102,12 +111,12 @@ export function MobileTabBar({
           </button>
           <button
             type="button"
-            onClick={() => goToTab('planner')}
-            aria-current={activeTab === 'planner' ? 'page' : undefined}
-            className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-xl px-2 transition ${activeTab === 'planner' ? 'text-pink-400' : 'text-zinc-500'}`}
+            onClick={() => goToTab('notes')}
+            aria-current={activeTab === 'notes' ? 'page' : undefined}
+            className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-full px-2 transition ${activeTab === 'notes' ? 'bg-white/12 text-pink-400' : 'text-zinc-500'}`}
           >
-            <CalendarCheck className="h-5 w-5" strokeWidth={1.75} />
-            <span className="text-[10px]">Agenda</span>
+            <FileText className="h-5 w-5" strokeWidth={1.75} />
+            <span className="text-[10px]">Catatan</span>
           </button>
           <button
             type="button"

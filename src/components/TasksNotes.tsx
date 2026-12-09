@@ -21,6 +21,7 @@ interface TasksNotesProps {
   onDeleteTask: (id: string) => void;
   onSaveNote: (note: Note) => void;
   onDeleteNote: (id: string) => void;
+  initialTab?: PlannerTab;
 }
 
 type PlannerTab = 'tasks' | 'notes';
@@ -70,8 +71,8 @@ function formatUpdatedAt(timestamp: number): string {
   }).format(new Date(timestamp));
 }
 
-export function TasksNotes({ tasks, notes, onSaveTask, onToggleTask, onDeleteTask, onSaveNote, onDeleteNote }: TasksNotesProps) {
-  const [activeTab, setActiveTab] = useState<PlannerTab>('tasks');
+export function TasksNotes({ tasks, notes, onSaveTask, onToggleTask, onDeleteTask, onSaveNote, onDeleteNote, initialTab = 'tasks' }: TasksNotesProps) {
+  const [activeTab, setActiveTab] = useState<PlannerTab>(initialTab);
   const [taskTitle, setTaskTitle] = useState('');
   const [taskDescription, setTaskDescription] = useState('');
   const [taskDueDate, setTaskDueDate] = useState('');

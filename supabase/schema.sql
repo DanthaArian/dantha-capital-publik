@@ -46,6 +46,27 @@ create table if not exists public.notes (
   primary key (user_id, id)
 );
 
+-- Keep edit timestamps reliable for direct Supabase updates as well as the app client.
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists tasks_set_updated_at on public.tasks;
+create trigger tasks_set_updated_at before update on public.tasks
+for each row execute function public.set_updated_at();
+
+drop trigger if exists notes_set_updated_at on public.notes;
+create trigger notes_set_updated_at before update on public.notes
+for each row execute function public.set_updated_at();
+
 create index if not exists transactions_user_date_idx
   on public.transactions (user_id, date desc, time desc);
 create index if not exists tasks_user_due_date_idx
