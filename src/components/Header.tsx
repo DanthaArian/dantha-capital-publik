@@ -64,34 +64,6 @@ export function Header({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            onClick={onOpenAssistant}
-            title="Tanya Masacika"
-            aria-label="Tanya Masacika"
-            className="flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-xl px-2 text-pink-300 transition-colors hover:bg-pink-500/10 active:scale-95 sm:px-3"
-          >
-            <MessageCircle className="h-5 w-5" strokeWidth={1.75} />
-            <span className="hidden text-sm font-medium sm:inline">Masacika</span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            title="Pengaturan API Key dan akun"
-            aria-label="Pengaturan API Key dan akun"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-pink-300 transition-colors hover:bg-pink-500/10 active:scale-95"
-          >
-            <Settings className="h-5 w-5" strokeWidth={1.75} />
-          </button>
-          <button
-            type="button"
-            onClick={onOpenExport}
-            title="Ekspor Data"
-            aria-label="Ekspor Data"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-300 transition-colors hover:bg-white/10 sm:hidden"
-          >
-            <Download className="h-5 w-5" strokeWidth={1.75} />
-          </button>
           <div className="hidden items-center gap-2 sm:flex">
             <button
               type="button"
@@ -108,24 +80,6 @@ export function Header({
             >
               <Plus className="h-4 w-4" strokeWidth={1.75} />
               Catat
-            </button>
-            <button
-              type="button"
-              onClick={onOpenExport}
-              title="Ekspor laporan"
-              aria-label="Ekspor laporan"
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-300 transition-colors hover:bg-white/10"
-            >
-              <Download className="h-4 w-4" strokeWidth={1.75} />
-            </button>
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              title={theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-              aria-label={theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-300 transition-colors hover:bg-white/10"
-            >
-              {theme === 'dark' ? <Sun className="h-4 w-4" strokeWidth={1.75} /> : <Moon className="h-4 w-4" strokeWidth={1.75} />}
             </button>
           </div>
           <button
