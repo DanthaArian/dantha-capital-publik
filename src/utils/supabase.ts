@@ -28,6 +28,7 @@ export function getSupabaseClient(): SupabaseClient | null {
 
 export interface ChatMessageRecord {
   id: string;
+  user_id: string;
   role: 'user' | 'assistant';
   content: string;
   created_at: string;
@@ -38,7 +39,7 @@ export async function fetchUserChatMessagesFromSupabase(userId: string): Promise
   if (!supabase || !userId) return null;
   const { data, error } = await supabase
     .from('chat_messages')
-    .select('id, role, content, created_at')
+    .select('id, user_id, role, content, created_at')
     .eq('user_id', userId)
     .order('created_at', { ascending: true })
     .order('id', { ascending: true });
@@ -46,7 +47,7 @@ export async function fetchUserChatMessagesFromSupabase(userId: string): Promise
     console.error('Error fetching chat history from Supabase:', error);
     return null;
   }
-  return (data || []) as ChatMessageRecord[];
+  return (data || []).filter((row) => row.user_id === userId) as ChatMessageRecord[];
 }
 
 export async function saveChatMessageToSupabase(

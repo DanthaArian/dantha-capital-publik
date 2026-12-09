@@ -332,6 +332,8 @@ export function AIAssistant({
   initialAdvisorPrompt,
   onAdvisorPromptConsumed,
 }: AIAssistantProps) {
+  const activeUserId = userId.trim();
+  const activeUserIdRef = useRef(activeUserId);
   const [mode, setMode] = useState<AssistantMode>('advisor');
   const [draft, setDraft] = useState('');
   const [replyingTo, setReplyingTo] = useState<MessageReply | null>(null);
@@ -341,7 +343,7 @@ export function AIAssistant({
   const [quickMessages, setQuickMessages] = useState<ChatMessage[]>([]);
   const [swipeState, setSwipeState] = useState<{ messageId: string; deltaX: number; isDragging: boolean } | null>(null);
   const [initialAdvisorHistories] = useState(() => loadAdvisorHistories({
-    userId,
+    userId: activeUserId,
     operationalBalance,
     emergencyBalance,
     investmentBalance,
@@ -487,9 +489,10 @@ export function AIAssistant({
   };
 
   const appendAdvisorMessage = (targetPersona: AdvisorPersona, message: ChatMessage) => {
+    if (!activeUserIdRef.current || activeUserIdRef.current !== activeUserId) return;
     updateAdvisorHistory(targetPersona, (messages) => [...messages, message]);
-    if (targetPersona === 'masacika' && userId) {
-      void saveChatMessageToSupabase(userId, {
+    if (targetPersona === 'masacika') {
+      void saveChatMessageToSupabase(activeUserId, {
         id: message.id,
         role: message.role,
         content: message.text,
@@ -499,16 +502,18 @@ export function AIAssistant({
   };
 
   useEffect(() => {
-    if (!userId) {
-      setAdvisorMessages({ masacika: [] });
-      advisorMessagesRef.current = { masacika: [] };
+    activeUserIdRef.current = activeUserId;
+    // Clear immediately, before any request or subscription for the next account starts.
+    advisorMessagesRef.current = { masacika: [] };
+    setAdvisorMessages({ masacika: [] });
+    if (!activeUserId) {
       return undefined;
     }
 
     let active = true;
     const mergeRemoteHistory = async () => {
-      const remote = await fetchUserChatMessagesFromSupabase(userId);
-      if (!active || !remote) return;
+      const remote = await fetchUserChatMessagesFromSupabase(activeUserId);
+      if (!active || activeUserIdRef.current !== activeUserId || !remote) return;
       const remoteMessages: ChatMessage[] = remote.slice(-100).map((message) => ({
         id: message.id,
         role: message.role,
@@ -523,15 +528,15 @@ export function AIAssistant({
       const next = { ...advisorMessagesRef.current, masacika: merged };
       advisorMessagesRef.current = next;
       setAdvisorMessages(next);
-      window.localStorage.setItem(`advisor_chat_history_${userId}_masacika`, JSON.stringify(merged));
+      window.localStorage.setItem(`advisor_chat_history_${activeUserId}_masacika`, JSON.stringify(merged));
     };
     void mergeRemoteHistory();
 
     const supabase = getSupabaseClient();
-    const channel = supabase?.channel(`chat-messages-${userId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `user_id=eq.${userId}` }, (payload) => {
-        const row = payload.new as { id?: string; role?: 'user' | 'assistant'; content?: string; created_at?: string };
-        if (!row.id || !row.content || !row.role) return;
+    const channel = supabase?.channel(`chat-messages-${activeUserId}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `user_id=eq.${activeUserId}` }, (payload) => {
+        const row = payload.new as { id?: string; user_id?: string; role?: 'user' | 'assistant'; content?: string; created_at?: string };
+        if (activeUserIdRef.current !== activeUserId || row.user_id !== activeUserId || !row.id || !row.content || !row.role) return;
         const current = advisorMessagesRef.current.masacika;
         if (current.some((message) => message.id === row.id)) return;
         const next = { ...advisorMessagesRef.current, masacika: [...current, { id: row.id, role: row.role, text: row.content, timestamp: row.created_at ? getStoredChatTimestamp(row.created_at) : getWibTimestamp() }] };
@@ -545,11 +550,12 @@ export function AIAssistant({
     window.addEventListener('focus', refresh);
     return () => {
       active = false;
+      if (activeUserIdRef.current === activeUserId) activeUserIdRef.current = '';
       document.removeEventListener('visibilitychange', refresh);
       window.removeEventListener('focus', refresh);
       if (channel) void supabase?.removeChannel(channel);
     };
-  }, [userId]);
+  }, [activeUserId]);
 
   useEffect(() => {
     if (isOpen) textareaRef.current?.focus();
