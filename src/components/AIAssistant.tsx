@@ -1034,7 +1034,7 @@ export function AIAssistant({
             <p className="shrink-0 border-b border-white/5 bg-[#111014] px-4 py-1.5 text-[10px] leading-relaxed text-zinc-500 sm:px-5">
               {activeMode === 'quick'
                 ? 'Bahasa alami · langsung dicatat.'
-                : `${transactionsSource === 'supabase' ? 'Seluruh data transaksi' : 'Data transaksi di perangkat'} (${transactions.length} transaksi)${transactionsSource === 'supabase' ? ' dimuat dari Supabase' : ' tersedia di perangkat ini'} · Hanya baca.`}
+                : `${transactionsSource === 'supabase' ? 'Seluruh data transaksi' : 'Data transaksi di perangkat'} (${transactions.length} transaksi)${transactionsSource === 'supabase' ? ' tersinkron di akunmu' : ' tersimpan di perangkat ini'} · Ringkasan saja.`}
             </p>
             {activeMode === 'advisor' && advisorHistoryErrors[persona] && (
               <p role="status" className="shrink-0 border-b border-rose-300/10 px-4 py-2 text-[10px] text-rose-200 sm:px-5">

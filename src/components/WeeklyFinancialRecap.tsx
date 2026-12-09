@@ -3,7 +3,7 @@ import { CalendarCheck, MessageCircle, TrendingUp } from 'lucide-react';
 import type { Task, Transaction } from '../types';
 import { askFinancialAdvisor, sanitizeAdvisorResponse } from '../utils/aiAssistant';
 import type { AdvisorPersona } from '../utils/aiAssistant';
-import { formatRupiah, getTodayDateString } from '../utils/formatters';
+import { formatDateRange, formatRupiah, getTodayDateString } from '../utils/formatters';
 
 interface WeeklyFinancialRecapProps {
   transactions: Transaction[];
@@ -126,7 +126,7 @@ export function WeeklyFinancialRecap({
             <h2 className="text-sm font-bold">Rekap Keuangan &amp; Agenda</h2>
           </div>
           <p className="mt-1 text-[11px] text-zinc-400">
-            {isBeginningOfMonth ? `Awal bulan · ${periodStart} – ${today}` : `7 hari terakhir · ${periodStart} – ${today}`}
+            {isBeginningOfMonth ? 'Awal bulan' : '7 hari terakhir'} · {formatDateRange(periodStart, today)}
           </p>
         </div>
         <div className="flex items-center gap-1.5 rounded-full border border-white/10 px-2.5 py-1 text-[10px] text-zinc-300">

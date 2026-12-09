@@ -46,6 +46,8 @@ export function formatIndonesianDate(dateStr: string): string {
   if (!dateStr) return '';
   try {
     const [year, month, day] = dateStr.split('-').map(Number);
+    if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)
+      || month < 1 || month > 12 || day < 1 || day > new Date(year, month, 0).getDate()) return dateStr;
     const date = new Date(year, month - 1, day);
     return new Intl.DateTimeFormat('id-ID', {
       day: 'numeric',
@@ -55,6 +57,10 @@ export function formatIndonesianDate(dateStr: string): string {
   } catch {
     return dateStr;
   }
+}
+
+export function formatDateRange(start: string, end: string): string {
+  return `${formatIndonesianDate(start)} – ${formatIndonesianDate(end)}`;
 }
 
 // Get today's date in YYYY-MM-DD

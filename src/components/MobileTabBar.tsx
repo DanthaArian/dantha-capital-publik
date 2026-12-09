@@ -73,12 +73,12 @@ export function MobileTabBar({
         className="floating-tab-bar fixed inset-x-3 bottom-3 z-40 rounded-full border border-white/15 bg-zinc-950/80 px-2 pt-1.5 shadow-[0_10px_35px_rgba(0,0,0,0.35)] backdrop-blur-2xl sm:hidden"
         style={{ paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom))' }}
       >
-        <div className="mx-auto flex max-w-lg items-center justify-around">
+        <div className="mx-auto flex max-w-lg items-center justify-between gap-0.5">
           <button
             type="button"
             onClick={() => goToTab('overview')}
             aria-current={activeTab === 'overview' ? 'page' : undefined}
-            className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-xl px-2 transition ${activeTab === 'overview' ? 'text-pink-400' : 'text-zinc-500'}`}
+            className={`flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 transition ${activeTab === 'overview' ? 'text-pink-400' : 'text-zinc-500'}`}
           >
             <LayoutDashboard className="h-5 w-5" strokeWidth={1.75} />
             <span className="text-[10px]">Ringkasan</span>
@@ -87,7 +87,7 @@ export function MobileTabBar({
             type="button"
             onClick={() => goToTab('planner')}
             aria-current={activeTab === 'planner' ? 'page' : undefined}
-            className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-full px-2 transition ${activeTab === 'planner' ? 'bg-white/12 text-pink-400' : 'text-zinc-500'}`}
+            className={`flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 transition ${activeTab === 'planner' ? 'bg-white/12 text-pink-400' : 'text-zinc-500'}`}
           >
             <ClipboardList className="h-5 w-5" strokeWidth={1.75} />
             <span className="text-[10px]">To-do</span>
@@ -96,7 +96,7 @@ export function MobileTabBar({
             type="button"
             onClick={() => goToTab('transactions')}
             aria-current={activeTab === 'transactions' ? 'page' : undefined}
-            className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-xl px-2 transition ${activeTab === 'transactions' ? 'text-pink-400' : 'text-zinc-500'}`}
+            className={`flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 transition ${activeTab === 'transactions' ? 'text-pink-400' : 'text-zinc-500'}`}
           >
             <ReceiptText className="h-5 w-5" strokeWidth={1.75} />
             <span className="text-[10px]">Transaksi</span>
@@ -105,7 +105,7 @@ export function MobileTabBar({
             type="button"
             onClick={() => setIsQuickMenuOpen((open) => !open)}
             aria-label={isQuickMenuOpen ? 'Tutup tambah transaksi' : 'Tambah transaksi'}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-pink-500 text-white transition hover:bg-pink-400 active:scale-95"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pink-500 text-white transition hover:bg-pink-400 active:scale-95"
           >
             {isQuickMenuOpen ? <X className="h-5 w-5" strokeWidth={1.75} /> : <Plus className="h-6 w-6" strokeWidth={1.75} />}
           </button>
@@ -113,7 +113,7 @@ export function MobileTabBar({
             type="button"
             onClick={() => goToTab('notes')}
             aria-current={activeTab === 'notes' ? 'page' : undefined}
-            className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-full px-2 transition ${activeTab === 'notes' ? 'bg-white/12 text-pink-400' : 'text-zinc-500'}`}
+            className={`flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 transition ${activeTab === 'notes' ? 'bg-white/12 text-pink-400' : 'text-zinc-500'}`}
           >
             <FileText className="h-5 w-5" strokeWidth={1.75} />
             <span className="text-[10px]">Catatan</span>
@@ -122,7 +122,7 @@ export function MobileTabBar({
             type="button"
             onClick={() => { goToTab('chat'); onOpenAssistant(); }}
             aria-current={activeTab === 'chat' ? 'page' : undefined}
-            className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-xl px-2 transition ${activeTab === 'chat' ? 'text-pink-400' : 'text-zinc-500'}`}
+            className={`flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 transition ${activeTab === 'chat' ? 'text-pink-400' : 'text-zinc-500'}`}
           >
             <MessageCircle className="h-5 w-5" strokeWidth={1.75} />
             <span className="text-[10px]">Masacika</span>
