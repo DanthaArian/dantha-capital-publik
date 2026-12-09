@@ -47,7 +47,7 @@ import {
   deleteNoteFromSupabase,
   syncAllLocalNotesToSupabase,
 } from './utils/supabase';
-import { Camera, Download, Sparkles, LayoutDashboard, Calendar as CalendarIcon, BarChart3, ClipboardList, Music2, ArrowLeftRight, ReceiptText, MessageCircle, Settings, LogOut } from 'lucide-react';
+import { Camera, Sparkles, LayoutDashboard, Calendar as CalendarIcon, BarChart3, ClipboardList, Music2, ArrowLeftRight, ReceiptText, MessageCircle, Settings, LogOut } from 'lucide-react';
 import { TasksNotes } from './components/TasksNotes';
 import { MusicPlayer } from './components/MusicPlayer';
 import { isTransactionLocked } from './utils/transactions';
@@ -588,14 +588,6 @@ export function App() {
         <div className="space-y-1 border-t border-white/10 pt-3">
           <button
             type="button"
-            onClick={() => setIsExportOpen(true)}
-            className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-pink-300 transition hover:bg-pink-500/10"
-          >
-            <Download className="h-4 w-4" strokeWidth={1.75} />
-            Ekspor Data
-          </button>
-          <button
-            type="button"
             onClick={() => setIsSettingsOpen(true)}
             className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-zinc-300 transition hover:bg-white/5"
           >
@@ -619,18 +611,6 @@ export function App() {
           <p role="status" className="rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">
             {dataLoadError}
           </p>
-        )}
-        {(activeTab === 'overview' || activeTab === 'transactions') && (
-          <div className="flex justify-end md:hidden">
-            <button
-              type="button"
-              onClick={() => setIsExportOpen(true)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-pink-500/30 bg-pink-500/10 px-4 text-sm font-medium text-pink-200 transition hover:bg-pink-500/15"
-            >
-              <Download className="h-4 w-4" strokeWidth={1.75} />
-              Ekspor Data
-            </button>
-          </div>
         )}
         {/* Apple Segmented Control for Views — hidden on mobile (using bottom tab bar instead) */}
         <div className="hidden sm:flex items-center justify-between flex-wrap gap-3">
