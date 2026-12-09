@@ -46,6 +46,15 @@ create table if not exists public.notes (
   primary key (user_id, id)
 );
 
+create table if not exists public.chat_messages (
+  id text not null,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  role text not null check (role in ('user', 'assistant')),
+  content text not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, id)
+);
+
 -- Keep edit timestamps reliable for direct Supabase updates as well as the app client.
 create or replace function public.set_updated_at()
 returns trigger
@@ -73,10 +82,13 @@ create index if not exists tasks_user_due_date_idx
   on public.tasks (user_id, due_date, due_time);
 create index if not exists notes_user_updated_at_idx
   on public.notes (user_id, updated_at desc);
+create index if not exists chat_messages_user_created_at_idx
+  on public.chat_messages (user_id, created_at asc);
 
 alter table public.transactions enable row level security;
 alter table public.tasks enable row level security;
 alter table public.notes enable row level security;
+alter table public.chat_messages enable row level security;
 
 drop policy if exists "Users manage their own transactions" on public.transactions;
 create policy "Users manage their own transactions"
@@ -102,6 +114,15 @@ create policy "Users manage their own notes"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users manage their own chat messages" on public.chat_messages;
+create policy "Users manage their own chat messages"
+  on public.chat_messages
+  for all
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
 grant select, insert, update, delete on public.transactions to authenticated;
 grant select, insert, update, delete on public.tasks to authenticated;
 grant select, insert, update, delete on public.notes to authenticated;
+grant select, insert, update, delete on public.chat_messages to authenticated;

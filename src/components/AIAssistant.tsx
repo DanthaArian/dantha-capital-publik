@@ -31,6 +31,7 @@ import {
 import type { AdvisorImage, AdvisorMessage, AdvisorPersona, QuickEntryDraft, SpendingAnomaly } from '../utils/aiAssistant';
 import { getCategoryById } from '../utils/categories';
 import { formatRupiah, generateId, getCurrentTimeString, getTodayDateString } from '../utils/formatters';
+import { fetchUserChatMessagesFromSupabase, getSupabaseClient, saveChatMessageToSupabase } from '../utils/supabase';
 import type { TransferRequest } from './TransferModal';
 
 type AssistantMode = 'quick' | 'advisor';
@@ -119,6 +120,12 @@ function getWibTimestamp(): string {
     hourCycle: 'h23',
   }).format(new Date());
   return `${time} WIB`;
+}
+
+function getStoredChatTimestamp(createdAt: string): string {
+  return new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(new Date(createdAt)) + ' WIB';
 }
 
 function getReplyContext(replyTo: MessageReply | undefined, text: string): string {
@@ -481,7 +488,68 @@ export function AIAssistant({
 
   const appendAdvisorMessage = (targetPersona: AdvisorPersona, message: ChatMessage) => {
     updateAdvisorHistory(targetPersona, (messages) => [...messages, message]);
+    if (targetPersona === 'masacika' && userId) {
+      void saveChatMessageToSupabase(userId, {
+        id: message.id,
+        role: message.role,
+        content: message.text,
+        created_at: message.timestamp && !message.timestamp.endsWith(' WIB') ? message.timestamp : undefined,
+      });
+    }
   };
+
+  useEffect(() => {
+    if (!userId) {
+      setAdvisorMessages({ masacika: [] });
+      advisorMessagesRef.current = { masacika: [] };
+      return undefined;
+    }
+
+    let active = true;
+    const mergeRemoteHistory = async () => {
+      const remote = await fetchUserChatMessagesFromSupabase(userId);
+      if (!active || !remote) return;
+      const remoteMessages: ChatMessage[] = remote.slice(-100).map((message) => ({
+        id: message.id,
+        role: message.role,
+        text: message.content,
+        timestamp: getStoredChatTimestamp(message.created_at),
+      }));
+      if (!remoteMessages.length) return;
+      const current = advisorMessagesRef.current.masacika;
+      const byId = new Map(current.map((message) => [message.id, message]));
+      remoteMessages.forEach((message) => byId.set(message.id, message));
+      const merged = [...byId.values()].slice(-100);
+      const next = { ...advisorMessagesRef.current, masacika: merged };
+      advisorMessagesRef.current = next;
+      setAdvisorMessages(next);
+      window.localStorage.setItem(`advisor_chat_history_${userId}_masacika`, JSON.stringify(merged));
+    };
+    void mergeRemoteHistory();
+
+    const supabase = getSupabaseClient();
+    const channel = supabase?.channel(`chat-messages-${userId}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `user_id=eq.${userId}` }, (payload) => {
+        const row = payload.new as { id?: string; role?: 'user' | 'assistant'; content?: string; created_at?: string };
+        if (!row.id || !row.content || !row.role) return;
+        const current = advisorMessagesRef.current.masacika;
+        if (current.some((message) => message.id === row.id)) return;
+        const next = { ...advisorMessagesRef.current, masacika: [...current, { id: row.id, role: row.role, text: row.content, timestamp: row.created_at ? getStoredChatTimestamp(row.created_at) : getWibTimestamp() }] };
+        advisorMessagesRef.current = next;
+        setAdvisorMessages(next);
+      })
+      .subscribe();
+
+    const refresh = () => { if (document.visibilityState === 'visible') void mergeRemoteHistory(); };
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+      if (channel) void supabase?.removeChannel(channel);
+    };
+  }, [userId]);
 
   useEffect(() => {
     if (isOpen) textareaRef.current?.focus();

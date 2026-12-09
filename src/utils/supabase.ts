@@ -26,6 +26,49 @@ export function getSupabaseClient(): SupabaseClient | null {
   return supabaseInstance;
 }
 
+export interface ChatMessageRecord {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  created_at: string;
+}
+
+export async function fetchUserChatMessagesFromSupabase(userId: string): Promise<ChatMessageRecord[] | null> {
+  const supabase = getSupabaseClient();
+  if (!supabase || !userId) return null;
+  const { data, error } = await supabase
+    .from('chat_messages')
+    .select('id, role, content, created_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: true })
+    .order('id', { ascending: true });
+  if (error) {
+    console.error('Error fetching chat history from Supabase:', error);
+    return null;
+  }
+  return (data || []) as ChatMessageRecord[];
+}
+
+export async function saveChatMessageToSupabase(
+  userId: string,
+  message: Pick<ChatMessageRecord, 'id' | 'role' | 'content'> & { created_at?: string },
+): Promise<boolean> {
+  const supabase = getSupabaseClient();
+  if (!supabase || !userId) return false;
+  const { error } = await supabase.from('chat_messages').upsert({
+    id: message.id,
+    user_id: userId,
+    role: message.role,
+    content: message.content,
+    created_at: message.created_at || new Date().toISOString(),
+  });
+  if (error) {
+    console.error('Error saving chat message to Supabase:', error);
+    return false;
+  }
+  return true;
+}
+
 // Fetch all transactions for a user
 export async function fetchUserTransactionsFromSupabase(userId: string): Promise<Transaction[] | null> {
   const supabase = getSupabaseClient();
